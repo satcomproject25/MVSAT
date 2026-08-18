@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMNAV Marine Gyrocompass — Live Dashboard & Logger</title>
+  
+  <!-- Modern Google Fonts (Inter & Consolas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Consolas&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-app: #eef4f8;
+      --card: #ffffff;
+      --card-hdr: #0f172a;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --accent: #0284c7;
+      --accent-bright: #00d4ff;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #0f172a;
+      --text-lbl: #64748b;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      font-family: var(--font-ui);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 16px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 span {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .live-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-lbl);
+    }
+    .live-status-pill.active {
+      background: #ecfdf5;
+      border-color: var(--green);
+      color: #065f46;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .live-status-pill.active .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .log-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .log-picker label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-lbl);
+      letter-spacing: 0.5px;
+    }
+    .log-picker select {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-live-connect {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-live-connect:hover {
+      background: #0369a1;
+    }
+
+    .btn-live-stop {
+      background: var(--red);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-live-stop:hover {
+      background: #dc2626;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-hdr {
+      background: var(--card-hdr);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .compass-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .compass-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 12px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 9px 12px;
+      border-left: 3.5px solid var(--accent);
+    }
+    .metric-box.green { border-left-color: var(--green); }
+    .metric-box.amber { border-left-color: var(--amber); }
+    .metric-box.red { border-left-color: var(--red); }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-lbl);
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .controls-bar {
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: #f1f5f9;
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-danger {
+      color: var(--red);
+    }
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .speed-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-lbl);
+      margin-right: 4px;
+    }
+    .btn-spd {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .scrubber-container {
+      flex: 1;
+      min-width: 180px;
+    }
+    input[type=range] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .stat-badges {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-min { color: #10b981; }
+    .badge-max { color: #f59e0b; }
+    .badge-var { color: #00d4ff; }
+
+    .zoom-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+      cursor: grab;
+    }
+    #chartCanvas:active {
+      cursor: grabbing;
+    }
+
+    .raw-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    #rawText {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 10px 14px;
+      background: #0f172a;
+      color: #38bdf8;
+      height: 48px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Modal Dialog */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 480px;
+      max-width: 90vw;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    .modal-hdr {
+      background: var(--card-hdr);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-hdr h3 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: #ffffff; }
+    .modal-body {
+      padding: 20px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-lbl);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+    .radio-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .modal-footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚓ COMNAV MARINE GYROCOMPASS <span>LIVE TELEMETRY & LOGGER</span></h1>
+    
+    <div class="header-actions">
+      <div class="live-status-pill" id="liveStatusPill">
+        <span class="status-dot"></span>
+        <span id="liveStatusText">File Playback Mode</span>
+      </div>
+
+      <button class="btn-live-connect" id="btnOpenLiveModal">📡 Live Connect & Log</button>
+      <button class="btn-live-stop" id="btnStopLiveStream">⏹ Stop Live</button>
+
+      <div class="log-picker">
+        <label for="logSelect">LOG FILE:</label>
+        <select id="logSelect"></select>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid-top">
+    
+    <!-- Compass Dial -->
+    <div class="card compass-card">
+      <div class="card-hdr">🧭 TRUE HEADING (COMPASS)</div>
+      <div class="compass-body">
+        <canvas id="compassCanvas" width="220" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Telemetry Gauges -->
+    <div class="card">
+      <div class="card-hdr">🛰️ NAVIGATION METRICS ($GPHDT / $GPGGA / $GPVTG / $PCMN,HPR)</div>
+      
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">TRUE HEADING ($GPHDT)</div>
+          <div class="metric-val" id="valHdgT">---°</div>
+        </div>
+        <div class="metric-box green">
+          <div class="metric-label">PITCH ($PCMN,HPR)</div>
+          <div class="metric-val" id="valPitch">0.0°</div>
+        </div>
+        <div class="metric-box green">
+          <div class="metric-label">ROLL ($PCMN,HPR)</div>
+          <div class="metric-val" id="valRoll">0.0°</div>
+        </div>
+        <div class="metric-box green">
+          <div class="metric-label">RATE OF TURN ($GPROT)</div>
+          <div class="metric-val" id="valRot">0.0°/m</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-label">LATITUDE ($GPGGA)</div>
+          <div class="metric-val" id="valLat">---</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">LONGITUDE ($GPGGA)</div>
+          <div class="metric-val" id="valLon">---</div>
+        </div>
+        <div class="metric-box amber">
+          <div class="metric-label">ALTITUDE ($GPGGA)</div>
+          <div class="metric-val" id="valAlt">--- m</div>
+        </div>
+        <div class="metric-box amber">
+          <div class="metric-label">SPEED OVER GROUND</div>
+          <div class="metric-val" id="valSogKn">0.0 kn</div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-label">COURSE OVER GROUND (T)</div>
+          <div class="metric-val" id="valCogT">---°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">GPS FIX / SATS</div>
+          <div class="metric-val" id="valFix">---</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">UTC TIME ($GPZDA)</div>
+          <div class="metric-val" id="valUtc">--:--:--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">UTC DATE</div>
+          <div class="metric-val" id="valDate">--/--/----</div>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btnPlay">▶ Play</button>
+          <button class="btn" id="btnPause">❚❚ Pause</button>
+          <button class="btn btn-danger" id="btnStop">◼ Stop</button>
+        </div>
+
+        <div class="speed-group">
+          <span class="speed-lbl">SPEED:</span>
+          <button class="btn btn-spd active" data-spd="1">1x</button>
+          <button class="btn btn-spd" data-spd="2">2x</button>
+          <button class="btn btn-spd" data-spd="5">5x</button>
+          <button class="btn btn-spd" data-spd="10">10x</button>
+          <button class="btn btn-spd" data-spd="50">50x</button>
+          <button class="btn btn-spd" data-spd="200">Max</button>
+        </div>
+
+        <div class="scrubber-container">
+          <input type="range" id="scrubber" min="0" max="100" value="0">
+        </div>
+
+        <div class="speed-lbl" id="valProgress" style="font-family: Consolas, monospace; font-size: 12px;">Lines: 0 / 0</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- True Heading History Canvas Chart -->
+  <div class="chart-card">
+    <div class="card-hdr">
+      <span>📈 TRUE HEADING HISTORY ($GPHDT & $PCMN,HPR)</span>
+      <div class="stat-badges">
+        <button class="zoom-btn" id="btnZoomIn">🔍 +</button>
+        <button class="zoom-btn" id="btnZoomOut">🔍 -</button>
+        <button class="zoom-btn" id="btnZoomReset">↺ Reset</button>
+        <span class="badge-min" id="statMin">MIN: --.-°</span>
+        <span class="badge-max" id="statMax">MAX: --.-°</span>
+        <span class="badge-var" id="statVar">VARIATION: --.-°</span>
+      </div>
+    </div>
+    <canvas id="chartCanvas" width="900" height="250"></canvas>
+  </div>
+
+  <!-- Raw NMEA Feed Banner -->
+  <div class="raw-card">
+    <div class="card-hdr">📑 RAW NMEA FEED (MONITORED LINE)</div>
+    <div id="rawText">Awaiting playback or live stream start…</div>
+  </div>
+
+  <!-- Live Connection Modal Dialog -->
+  <div class="modal-overlay" id="liveModal">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h3>📡 CONNECT TO LIVE COMNAV HARDWARE</h3>
+        <button class="modal-close" id="btnCloseLiveModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>INTERFACE MODE:</label>
+          <div class="radio-row">
+            <label class="radio-label">
+              <input type="radio" name="liveMode" value="serial" checked id="modeSerial">
+              Serial COM Port
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="liveMode" value="udp" id="modeUdp">
+              UDP Network Stream
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="groupSerialPort">
+          <label>SERIAL PORT:</label>
+          <select class="form-control" id="selectSerialPort">
+            <option value="COM1">COM1</option>
+            <option value="COM2">COM2</option>
+            <option value="COM3">COM3</option>
+            <option value="COM4">COM4</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupBaudRate">
+          <label>BAUD RATE:</label>
+          <select class="form-control" id="selectBaudRate">
+            <option value="4800">4800 baud (Standard NMEA 0183)</option>
+            <option value="9600">9600 baud</option>
+            <option value="19200">19200 baud</option>
+            <option value="38400">38400 baud (High Speed)</option>
+            <option value="57600">57600 baud</option>
+            <option value="115200">115200 baud</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupUdpPort" style="display: none;">
+          <label>UDP LISTENING PORT:</label>
+          <input type="number" class="form-control" id="inputUdpPort" value="10110">
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkRecord" checked>
+            Record raw live NMEA stream to .log file on disk
+          </label>
+        </div>
+
+        <div class="form-group" id="groupLogFilename">
+          <label>CUSTOM LOG FILENAME (OPTIONAL):</label>
+          <input type="text" class="form-control" id="inputLogFilename" placeholder="COMNAV_live_YYYYMMDD_HHMMSS.log">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelLive">Cancel</button>
+        <button class="btn btn-live-connect" id="btnStartLiveSubmit">▶ Start Live Streaming & Logging</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

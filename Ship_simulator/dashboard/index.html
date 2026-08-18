@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marine Ship Motion & VSAT Antenna Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/smoothie@1.36.1/smoothie.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="main-header">
+            <div class="logo-area">
+                <h1>MARINE SHIP MOTION SIMULATOR</h1>
+                <span class="sub-title">PHASE 3: VSAT LOOK ANGLES & MOTION COMPENSATOR</span>
+            </div>
+            
+            <div class="controls-area">
+                <div class="control-group">
+                    <label for="sea-state-select">WMO Sea State</label>
+                    <select id="sea-state-select">
+                        <option value="0">0 - Calm (Glassy)</option>
+                        <option value="1">1 - Calm (Rippled)</option>
+                        <option value="2">2 - Smooth</option>
+                        <option value="3">3 - Slight</option>
+                        <option value="4" selected>4 - Moderate</option>
+                        <option value="5">5 - Rough</option>
+                        <option value="6">6 - Very Rough</option>
+                        <option value="7">7 - High</option>
+                        <option value="8">8 - Very High</option>
+                        <option value="9">9 - Phenomenal</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="sat-select">Target Satellite</label>
+                    <select id="sat-select">
+                    <optgroup label="Target Satellite">
+                        <!-- GEO Satellites (Geostationary, 35786km, 0° Lat) -->
+                        <option value="Optus-D3,156.0,0.0,35786">Optus D3 (GEO 156.0°E)</option>
+                        <option value="Inmarsat-4-F1,143.5,0.0,35786">Inmarsat-4 F1 (GEO 143.5°E)</option>
+                        <option value="Thuraya-3,98.5,0.0,35786">Thuraya-3 (GEO 98.5°E)</option>
+                        <option value="GSAT-15,93.5,0.0,35786" selected>GSAT-15 (GEO 93.5°E)</option>
+                        <option value="GSAT-30,83.0,0.0,35786">GSAT-30 (GEO 83.0°E)</option>
+                        <option value="GSAT-7A,74.0,0.0,35786">GSAT-7A (GEO 74.0°E)</option>
+                        <option value="Arabsat-5A,30.5,0.0,35786">Arabsat-5A (GEO 30.5°E)</option>
+                        <option value="Eutelsat-8WB,-8.0,0.0,35786">Eutelsat 8WB (GEO 8.0°W)</option>
+                        <option value="Intelsat-907,-27.5,0.0,35786">Intelsat 907 (GEO 27.5°W)</option>
+                        <option value="SES-6,-40.5,0.0,35786">SES-6 (GEO 40.5°W)</option>
+                        <option value="Amazonas-5,-61.0,0.0,35786">Amazonas 5 (GEO 61.0°W)</option>
+                        <option value="Galaxy-19,-97.0,0.0,35786">Galaxy 19 (GEO 97.0°W)</option>
+                        <option value="Anik-F1,-107.3,0.0,35786">Anik F1 (GEO 107.3°W)</option>
+                        
+                        <!-- LEO Satellites (Low Earth Orbit) -->
+                        <option value="OneWeb-Polar,80.0,87.9,1200">OneWeb Polar (LEO 1200km, 87.9° Inc)</option>
+                        <option value="Starlink-LEO,70.0,53.0,550">Starlink LEO (LEO 550km, 53.0° Inc)</option>
+                        <option value="Iridium-33,95.0,86.4,780">Iridium-33 (LEO 780km, 86.4° Inc)</option>
+                        <option value="Globalstar-M081,52.0,52.0,1414">Globalstar M081 (LEO 1414km, 52.0° Inc)</option>
+                        <option value="ISS-ZARYA,80.0,51.6,408">ISS / ZARYA (LEO 408km, 51.6° Inc)</option>
+                        <option value="Hubble-HST,75.0,28.5,540">Hubble Space Telescope (LEO 540km, 28.5° Inc)</option>
+                        
+                        <!-- MEO Satellites (Medium Earth Orbit) -->
+                        <option value="GPS-IIF-12,70.0,55.0,20200">GPS IIF-12 (MEO 20200km, 55.0° Inc)</option>
+                        <option value="O3b-mPOWER,47.0,0.0,8062">O3b mPOWER (MEO 8062km, Equatorial)</option>
+                        <option value="GLONASS-K1,120.0,64.8,19130">GLONASS-K1 (MEO 19130km, 64.8° Inc)</option>
+                    </optgroup>          </select>
+                </div>
+                
+                <button id="start-btn" class="btn btn-start">START SIMULATION</button>
+                <button id="stop-btn" class="btn btn-stop" disabled>STOP</button>
+                <button id="reset-pos-btn" class="btn btn-reset">RESET POSITION</button>
+            </div>
+
+            <div class="status-area">
+                <div class="status-indicator">
+                    <span class="status-label">STATUS</span>
+                    <span id="connection-status" class="status-value disconnected">DISCONNECTED</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-label">SIM TIME</span>
+                    <span id="sim-time" class="status-value">0.00s</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-label">SEA STATE</span>
+                    <span id="sea-info" class="status-value">-</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN DASHBOARD GRID -->
+        <main class="dashboard-grid">
+            
+            <!-- ROW 1: PRIMARY INSTRUMENTS -->
+            <!-- 3D Deck Tilt Bullseye Target -->
+            <section class="panel instrument-panel">
+                <h2>Deck Tilt Vector (Lissajous Target)</h2>
+                <div class="canvas-container">
+                    <canvas id="tilt-canvas" width="250" height="250"></canvas>
+                </div>
+                <div class="attitude-readouts" style="display: flex; justify-content: space-around; width: 100%; margin-top: 5px;">
+                    <div class="readout-box" style="display: flex; flex-direction: column; align-items: center;">
+                        <span class="readout-label" style="font-size: 8px; color: var(--text-secondary); text-transform: uppercase;">ROLL</span>
+                        <span id="roll-value" class="readout-num color-roll" style="font-family: var(--font-mono); font-size: 16px; font-weight: 700;">0.00°</span>
+                    </div>
+                    <div class="readout-box" style="display: flex; flex-direction: column; align-items: center;">
+                        <span class="readout-label" style="font-size: 8px; color: var(--text-secondary); text-transform: uppercase;">PITCH</span>
+                        <span id="pitch-value" class="readout-num color-pitch" style="font-family: var(--font-mono); font-size: 16px; font-weight: 700;">0.00°</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compass Rose -->
+            <section class="panel instrument-panel">
+                <h2>Compass Rose / Sat Target</h2>
+                <div class="canvas-container">
+                    <canvas id="compass-canvas" width="250" height="250"></canvas>
+                </div>
+                <div class="heading-readout">
+                    <span class="readout-label">HEADING</span>
+                    <span id="heading-value" class="readout-num green-glow">000.00°</span>
+                </div>
+            </section>
+
+            <!-- Wave Height Gauge -->
+            <section class="panel instrument-panel">
+                <h2>Wave Profile</h2>
+                <div class="wave-gauge-container">
+                    <div class="wave-gauge-bar">
+                        <div id="wave-gauge-fill" class="wave-gauge-fill"></div>
+                    </div>
+                    <div class="wave-gauge-metrics">
+                        <div class="metric-box">
+                            <span class="metric-label">WAVE HEIGHT</span>
+                            <span id="wave-height-value" class="metric-num">0.00 m</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">SIG HEIGHT (Hs)</span>
+                            <span id="hs-value" class="metric-num">0.00 m</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">SEA CLASS</span>
+                            <span id="sea-class-value" class="metric-num">-</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Navigation Panel -->
+            <section class="panel navigation-panel">
+                <h2>GPS Navigation Data</h2>
+                <div class="nav-container-split" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px;">
+                    <div class="nav-metrics">
+                        <div class="nav-item">
+                            <span class="nav-label">Latitude</span>
+                            <span id="lat-value" class="nav-value">00.000000° N</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Longitude</span>
+                            <span id="lon-value" class="nav-value">00.000000° E</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Ship Speed</span>
+                            <span id="speed-value" class="nav-value">0.00 knots</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Distance Run</span>
+                            <span id="dist-value" class="nav-value">0.00000 nm</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Wave Direction</span>
+                            <span id="wave-dir-value" class="nav-value">0.00° T</span>
+                        </div>
+                        <div class="nav-item steering-control">
+                            <span class="nav-label">Steer Heading</span>
+                            <div class="steering-slider-container">
+                                <input type="range" id="heading-slider" min="0" max="360" value="45" class="slider">
+                                <span id="heading-slider-val" class="slider-val">45°</span>
+                            </div>
+                        </div>
+                        <div class="nav-item steering-control">
+                            <span class="nav-label">Set Speed</span>
+                            <div class="steering-slider-container">
+                                <input type="range" id="speed-slider" min="0" max="40" value="20" class="slider">
+                                <span id="speed-slider-val" class="slider-val">20.0 kts</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="nav-map-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; border-left: 1px solid var(--border); padding-left: 15px;">
+                        <span class="nav-label" style="margin-bottom: 5px; align-self: flex-start;">Satellite Tracking Radar (Skyplot)</span>
+                        <canvas id="map-canvas" width="180" height="155" style="border: 1px solid var(--border); border-radius: 4px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 2: 3D VESSEL POSE VIEWER -->
+            <section class="panel full-width-panel">
+                <h2>Real-Time 3D Vessel Pose & Motion Stabilization Monitor</h2>
+                <div class="vessel-3d-container" style="display: flex; gap: 20px; align-items: center; justify-content: center; height: 260px; width: 100%; margin-top: 10px;">
+                    <canvas id="vessel-3d-canvas" width="600" height="250" style="background-color: #080a0f; border: 1px solid var(--border); border-radius: 6px;"></canvas>
+                    
+                    <!-- Summary stats next to the 3D ship -->
+                    <div class="vessel-3d-stats" style="flex: 1; display: flex; flex-direction: column; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); max-width: 250px;">
+                        <div class="stat-card" style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; display: flex; flex-direction: column; gap: 4px;">
+                            <h3 style="font-size: 9px; color: var(--text-secondary); letter-spacing: 0.5px; text-transform: uppercase;">DYNAMIC ATTITUDE</h3>
+                            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                                <span>Roll Angle:</span>
+                                <span id="v3d-roll" class="color-roll" style="font-weight: bold;">0.00°</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Pitch Angle:</span>
+                                <span id="v3d-pitch" class="color-pitch" style="font-weight: bold;">0.00°</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Yaw Deviation:</span>
+                                <span id="v3d-yaw" class="color-yaw" style="font-weight: bold;">0.00°</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card" style="padding: 10px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; display: flex; flex-direction: column; gap: 4px;">
+                            <h3 style="font-size: 9px; color: var(--text-secondary); letter-spacing: 0.5px; text-transform: uppercase;">CREW SAFETY STATUS</h3>
+                            <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+                                <span>Seasickness Index:</span>
+                                <span id="v3d-msi" style="font-weight: bold; color: var(--accent-green);">0.0%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Peak Vert Accel:</span>
+                                <span id="v3d-accel" style="font-weight: bold;">1.0000g</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ROW 3: SENSORS AND SATELLITE ACU COMMANDS -->
+            <!-- IMU Sensor Data Panel -->
+            <section class="panel sensors-panel">
+                <h2>Virtual AHRS / IMU Sensor Data</h2>
+                <div class="sensors-grid">
+                    <div class="sensor-section">
+                        <h3>GYROSCOPE (Angular Rate)</h3>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">X (Roll)</span>
+                            <span id="gyro-x" class="sensor-val">0.000 °/s</span>
+                        </div>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">Y (Pitch)</span>
+                            <span id="gyro-y" class="sensor-val">0.000 °/s</span>
+                        </div>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">Z (Yaw)</span>
+                            <span id="gyro-z" class="sensor-val">0.000 °/s</span>
+                        </div>
+                    </div>
+                    <div class="sensor-section">
+                        <h3>ACCELEROMETER (Linear Accel)</h3>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">X Axis</span>
+                            <span id="accel-x" class="sensor-val">0.0000 g</span>
+                        </div>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">Y Axis</span>
+                            <span id="accel-y" class="sensor-val">0.0000 g</span>
+                        </div>
+                        <div class="sensor-readout">
+                            <span class="sensor-axis">Z Axis</span>
+                            <span id="accel-z" class="sensor-val">0.0000 g</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weather & Sea State Radar Panel -->
+            <section class="panel weather-radar-panel" style="grid-column: span 2;">
+                <h2>Weather & Sea State Radar</h2>
+                <div class="weather-container" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px; height: calc(100% - 40px); min-height: 250px;">
+                    <div class="weather-metrics" style="display: flex; flex-direction: column; justify-content: space-around; padding: 5px 0;">
+                        <div class="nav-item">
+                            <span class="nav-label">Estimated Wind Speed</span>
+                            <span id="weather-wind-val" class="nav-value" style="color: var(--accent-cyan);">0 Kts</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Primary Swell Direction</span>
+                            <span id="weather-swell-dir-val" class="nav-value" style="color: var(--text);">0.00° T</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Significant Wave Height (Hs)</span>
+                            <span id="weather-hs-val" class="nav-value" style="color: var(--accent-amber);">0.0 m</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Weather Classification</span>
+                            <span id="weather-class-val" class="nav-value" style="font-weight: bold; text-shadow: 0 0 5px rgba(255,255,255,0.2);">CALM</span>
+                        </div>
+                        <div class="nav-item">
+                            <span class="nav-label">Radar Status</span>
+                            <span id="weather-status-val" class="nav-value" style="color: var(--accent-green); font-weight: 600;">ACTIVE / SCANNING</span>
+                        </div>
+                    </div>
+                    <div class="weather-canvas-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-left: 1px solid var(--border); padding-left: 15px;">
+                        <span style="font-size: 8px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">DOPPLER SEA STATE RADAR</span>
+                        <canvas id="weather-radar-canvas" width="180" height="180" style="background: #060a0f; border-radius: 50%; border: 2px solid var(--border); box-shadow: inset 0 0 15px rgba(0,0,0,0.8);"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACU Command Panel -->
+            <section class="panel acu-panel">
+                <div class="acu-header">
+                    <h2>VSAT Antenna Control Unit (ACU)</h2>
+                    <div class="tracking-indicator">
+                        <div id="tracking-led" class="led led-red"></div>
+                        <span id="tracking-status-text">STANDBY</span>
+                    </div>
+                </div>
+                
+                <div class="acu-grid">
+                    <div class="acu-info-section">
+                        <h3>SATELLITE & VESSEL GEOLOCATION</h3>
+                        <div class="acu-info-row">
+                            <span class="info-lbl">Target Sat Name</span>
+                            <span id="sat-name" class="info-val">-</span>
+                        </div>
+                        <div class="acu-info-row">
+                            <span class="info-lbl">Satellite Position</span>
+                            <span id="sat-coords" class="info-val" style="font-size: 13px; color: var(--accent-blue);">0.0000° N / 0.00° E</span>
+                        </div>
+                        <div class="acu-info-row">
+                            <span class="info-lbl">Vessel Position</span>
+                            <span id="vessel-coords" class="info-val" style="font-size: 13px; color: var(--accent-blue);">0.0000° N / 0.00° E</span>
+                        </div>
+                        <div class="acu-info-row">
+                            <span class="info-lbl">3D Slant Range</span>
+                            <span id="slant-range" class="info-val" style="color: var(--accent-green);">35,786.0 km</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="acu-angles-section">
+                            <div class="angle-card">
+                                <h3>NOMINAL LOOK ANGLES</h3>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">AZIMUTH</span>
+                                    <span id="nom-az" class="angle-val">0.00°</span>
+                                </div>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">ELEVATION</span>
+                                    <span id="nom-el" class="angle-val">0.00°</span>
+                                </div>
+                            </div>
+
+                            <div class="angle-card cmd-highlight">
+                                <h3>CORRECTED ACU COMMANDS</h3>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">COMMAND AZ</span>
+                                    <span id="cmd-az" class="angle-val cyan-glow">0.00°</span>
+                                </div>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">COMMAND EL</span>
+                                    <span id="cmd-el" class="angle-val cyan-glow">0.00°</span>
+                                </div>
+                            </div>
+
+                            <div class="angle-card pedestal-highlight">
+                                <h3>PEDESTAL JOINT MOTORS</h3>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">AZ MOTOR (BOW)</span>
+                                    <span id="ped-az" class="angle-val amber-glow">0.00°</span>
+                                </div>
+                                <div class="angle-row">
+                                    <span class="angle-lbl">EL MOTOR (DECK)</span>
+                                    <span id="ped-el" class="angle-val amber-glow">0.00°</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="acu-serial-console" style="margin-top: 0;">
+                            <h3>REAL-TIME NMEA-0183 / ORBIT ACU COMMAND CONSOLE (RS-422 Serial 38.4k Baud)</h3>
+                            <div id="acu-serial-log" class="serial-log" style="min-height: 104px; height: 104px;">CONNECTING TO SIMULATOR ACU...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="acu-corrections" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; width: 100%;">
+                    <div class="corr-item">
+                        <span class="corr-lbl">Azimuth Correction</span>
+                        <span id="az-corr" class="corr-val">0.00°</span>
+                    </div>
+                    <div class="corr-item">
+                        <span class="corr-lbl">Elevation Correction</span>
+                        <span id="el-corr" class="corr-val">0.00°</span>
+                    </div>
+                    <div class="corr-item" style="border-left: 1px solid var(--border); padding-left: 15px;">
+                        <span class="corr-lbl">Required Slew (Az / El)</span>
+                        <span id="slew-offset" class="corr-val" style="width: auto; color: var(--accent-amber);">Az: +0.00° / El: +0.00°</span>
+                    </div>
+                    <div class="corr-item" style="border-left: 1px solid var(--border); padding-left: 15px;">
+                        <span class="corr-lbl">Pointing Error RMS</span>
+                        <span id="tracking-error" class="corr-val" style="color: var(--accent-green);">0.00°</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3D Digital Twin Antenna Panel -->
+            <section class="panel 3d-twin-panel" style="grid-column: span 2; position: relative; overflow: hidden; padding: 0; min-height: 100%; display: flex; flex-direction: column;">
+                <h2 style="position: absolute; top: 12px; left: 12px; z-index: 10; margin: 0; background: rgba(22, 27, 34, 0.85); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border); font-size: 11px;">3D DIGITAL TWIN KINEMATICS</h2>
+                <div id="threejs-container" style="width: 100%; height: 100%; flex: 1; min-height: 320px; background: radial-gradient(circle at center, #1c2333 0%, #04070a 100%);"></div>
+                <div style="position: absolute; bottom: 12px; left: 12px; z-index: 10; display: flex; gap: 8px; background: rgba(22, 27, 34, 0.85); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border);">
+                    <span style="font-size: 9px; color: var(--text-secondary); letter-spacing: 1px;">WEBGL 3D TWIN</span>
+                    <span style="font-size: 9px; color: var(--accent-green); font-weight: bold;">STABILIZATION ON</span>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
