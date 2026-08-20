@@ -1,0 +1,283 @@
+=== DOCUMENT: Sea Trials Report Batch-1.docx ===
+
+INDIAN SPACE RESEARCH ORGANISATION
+
+ISRO TELEMETRY, TRACKING AND COMMAND NETWORK (ISTRAC)
+BENGALURU, INDIA
+
+——————————————————————————————————————
+
+MVSAT Satellite Link Performance,
+Carrier Quality & Verification Master Report
+
+Comprehensive Technical Assessment of Carrier C/N Logs, Modem Time Series Performance (Eb/N0 & Rx Level), Diagnostic Events, Antenna G/T Characterization & Ethernet Traffic Verification
+
+Satellite Carrier Link Quality Monitor — 25th & 26th July
+
+C/N Ratio (dB), Carrier Power (dBm), and Noise Power (dBm) Quality Logs across 25th & 26th July
+
+Carrier 1: BLR Tx CW - MVSAT (1279.0 MHz, 5000 kbps)
+
+25th July — 3,336 logged samples
+
+26th July — 8,738 logged samples
+
+Carrier 2: BLR - MVSAT (1281.5 MHz, 5000 kbps)
+
+25th July — 3,336 logged samples
+
+26th July — 8,738 logged samples
+
+Carrier 3: MVSAT - BLR (1281.5 MHz, 5000 kbps)
+
+25th July — 3,281 logged samples
+
+26th July — 8,738 logged samples
+
+Satellite Modem Carrier Performance Report
+
+Time Series Analysis of Eb/N0 (dB) & Rx Level (dBm) across 25th – 30th July
+
+25th July Modem Link Performance
+
+25th July — BLR → MVSAT (Forward Link) (3,865 samples)
+
+25th July — MVSAT → BLR (Return Link) (4,200 samples)
+
+26th July Modem Link Performance
+
+26th July — BLR → MVSAT (Forward Link) (11,878 samples)
+
+26th July — MVSAT → BLR (Return Link) (12,738 samples)
+
+28th July Modem Link Performance
+
+28th July — BLR → MVSAT (Forward Link) (157 samples)
+
+28th July — MVSAT → BLR (Return Link) (2,108 samples)
+
+29th July Modem Link Performance
+
+29th July — BLR → MVSAT (Forward Link) (90 samples)
+
+29th July — MVSAT → BLR (Return Link) (1,569 samples)
+
+30th July Modem Link Performance
+
+30th July — BLR → MVSAT (Forward Link) (4,877 samples)
+
+30th July — MVSAT → BLR (Return Link) (8,820 samples)
+
+Satellite Carrier Link Quality Monitor — 28th, 29th & 30th July
+
+C/N Ratio (dB), Carrier Power (dBm), and Noise Power (dBm) across 28th, 29th & 30th July 
+
+Carrier 1: BLR Tx CW - MVSAT (1279.0 MHz, 5000 kbps)
+
+28th July — 11 logged samples
+
+29th July — 1,565 logged samples
+
+30th July — 3,008 logged samples
+
+Carrier 2: BLR - MVSAT (1281.5 MHz, 5000 kbps)
+
+28th July — 11 logged samples
+
+29th July — 1,565 logged samples
+
+30th July — 3,008 logged samples
+
+Carrier 3: MVSAT - BLR (1281.5 MHz, 5000 kbps)
+
+28th July — 11 logged samples
+
+
+29th July — 1,565 logged samples
+
+30th July — 3,008 logged samples
+
+Satellite Modem Stored Events Log Report
+
+Historical Event Logs & Diagnostic Alarms (BLR - MVSAT, IS39, 5 Mbps)
+
+BLR → MVSAT (Forward Link)
+
+Total Logged Events: 105 | Fault Alarms: 52 | Clear Alarms: 51 | System/Info: 2
+
+
+MVSAT → BLR (Return Link)
+
+Total Logged Events: 5 | Fault Alarms: 1 | Clear Alarms: 1 | System/Info: 3
+
+
+G/T Test
+
+Antenna Figure of Merit (G/T) Evaluation & Comparative Spectrum Analysis
+
+
+1. MVSAT DownLink — Spectrum Analyzer Capture
+
+2. BLR 6.3 m IS39 Terminal (Reference Antenna) — Spectrum Capture
+
+3. G/T Test Parameter & Measurement Summary
+
+Traffic Test Report (Ether.Genius Gigabit Ethernet Tester)
+
+ALBEDO Ether.Genius Hardware Traffic Generator & Performance Verification Log
+
+
+1. Traffic Test Summary & Configuration
+
+2. Official Traffic Test Report Log Sheets (ALBEDO Ether.Genius)
+
+
+--- TABLES ---
+
+Table 1 (6 rows x 2 cols):
+Document Type | Master Technical Performance & Verification Report
+Organization | ISTRAC, ISRO, Bengaluru
+Satellite & Link | GSAT / IS39 Satellite — BLR ↔ MVSAT (5 Mbps C-Band)
+Report Modules | 25th – 26th July C/N Logs | 5-Day Modem Performance | 28th – 30th July C/N Logs | Stored Events | G/T Test | Traffic Test
+Key Test Equipment | Keysight Spectrum Analyzer, R&S FSP, ALBEDO Ether.Genius Tester, Comtech Satellite Modems
+Publication Date | August 2026
+
+==================================================
+
+Table 2 (106 rows x 4 cols):
+System Time | Index | Event Description | Modem Time
+2026-07-25 15:34:05 | 1 | Info - Log Erased | 24/07/26 21:29:25
+2026-07-25 15:34:05 | 2 | Fault- No Clock | 24/07/26 22:13:38
+2026-07-25 15:34:05 | 3 | Clear- No Clock | 24/07/26 22:14:15
+2026-07-25 15:34:05 | 4 | Fault- No Clock | 24/07/26 22:14:37
+2026-07-25 15:34:05 | 5 | Clear- No Clock | 24/07/26 22:14:38
+2026-07-25 15:34:05 | 6 | Fault- Demod Lock | 24/07/26 22:39:51
+2026-07-25 15:34:05 | 7 | Clear- Demod Lock | 24/07/26 22:39:52
+2026-07-25 15:34:05 | 8 | Fault- Demod Lock | 24/07/26 22:39:52
+2026-07-25 15:34:05 | 10 | Fault- No Clock | 24/07/26 22:57:38
+2026-07-25 15:34:05 | 11 | Clear- No Clock | 24/07/26 22:57:40
+2026-07-25 15:34:05 | 12 | Fault- No Clock | 24/07/26 22:57:58
+2026-07-25 15:34:05 | 13 | Clear- No Clock | 24/07/26 22:58:03
+2026-07-25 15:34:05 | 14 | Fault- No Clock | 24/07/26 23:41:46
+2026-07-25 15:34:05 | 15 | Clear- No Clock | 24/07/26 23:41:48
+2026-07-25 15:34:05 | 16 | Fault- No Clock | 24/07/26 23:42:13
+2026-07-25 15:34:05 | 17 | Clear- No Clock | 24/07/26 23:42:15
+2026-07-25 15:34:05 | 18 | Fault- Demod Lock | 24/07/26 23:55:03
+2026-07-25 15:34:05 | 19 | Clear- Demod Lock | 25/07/26 00:11:44
+2026-07-25 15:34:05 | 20 | Fault- No Clock | 25/07/26 00:50:06
+2026-07-25 15:34:05 | 21 | Clear- No Clock | 25/07/26 00:50:26
+2026-07-25 15:34:05 | 22 | Fault- No Clock | 25/07/26 00:50:27
+2026-07-25 15:34:05 | 23 | Clear- No Clock | 25/07/26 00:50:29
+2026-07-25 15:34:05 | 24 | Fault- No Clock | 25/07/26 00:50:43
+2026-07-25 15:34:05 | 25 | Clear- No Clock | 25/07/26 00:50:48
+2026-07-25 15:34:05 | 26 | Fault- No Clock | 25/07/26 00:50:50
+2026-07-25 15:34:05 | 27 | Clear- No Clock | 25/07/26 00:50:54
+2026-07-25 15:34:05 | 28 | Fault- No Clock | 25/07/26 00:52:26
+2026-07-25 15:34:05 | 29 | Clear- No Clock | 25/07/26 00:52:30
+2026-07-25 15:34:05 | 30 | Fault- Demod Lock | 25/07/26 02:32:51
+2026-07-25 15:34:05 | 31 | Clear- Demod Lock | 25/07/26 02:32:51
+2026-07-25 15:34:05 | 32 | Fault- Demod Lock | 25/07/26 02:32:52
+2026-07-25 15:34:05 | 33 | Clear- Demod Lock | 25/07/26 02:32:52
+2026-07-25 15:34:05 | 34 | Fault- Demod Lock | 25/07/26 02:33:34
+2026-07-25 15:34:05 | 35 | Clear- Demod Lock | 25/07/26 02:33:34
+2026-07-25 15:34:05 | 36 | Fault- Demod Lock | 25/07/26 02:33:58
+2026-07-25 15:34:05 | 37 | Clear- Demod Lock | 25/07/26 02:33:58
+2026-07-25 15:34:05 | 38 | Fault- Demod Lock | 25/07/26 02:34:00
+2026-07-25 15:34:05 | 39 | Clear- Demod Lock | 25/07/26 02:34:00
+2026-07-25 15:34:05 | 40 | Fault- Demod Lock | 25/07/26 02:34:01
+2026-07-25 15:34:05 | 41 | Clear- Demod Lock | 25/07/26 02:34:01
+2026-07-25 15:34:05 | 42 | Fault- Demod Lock | 25/07/26 02:47:51
+2026-07-25 15:34:05 | 43 | Clear- Demod Lock | 25/07/26 02:47:51
+2026-07-25 15:34:05 | 44 | Fault- Demod Lock | 25/07/26 02:48:20
+2026-07-25 15:34:05 | 45 | Clear- Demod Lock | 25/07/26 02:48:20
+2026-07-25 15:34:05 | 46 | Fault- Demod Lock | 25/07/26 02:48:57
+2026-07-25 15:34:05 | 47 | Clear- Demod Lock | 25/07/26 02:48:57
+2026-07-25 15:34:05 | 48 | Fault- Demod Lock | 25/07/26 02:49:00
+2026-07-25 15:34:05 | 49 | Clear- Demod Lock | 25/07/26 02:49:00
+2026-07-25 15:34:05 | 50 | Fault- Demod Lock | 25/07/26 02:49:03
+2026-07-25 15:34:05 | 51 | Clear- Demod Lock | 25/07/26 02:49:03
+2026-07-25 15:34:05 | 52 | Fault- Demod Lock | 25/07/26 02:49:05
+2026-07-25 15:34:05 | 53 | Clear- Demod Lock | 25/07/26 02:49:05
+2026-07-25 15:34:05 | 54 | Fault- Demod Lock | 25/07/26 02:49:06
+2026-07-25 15:34:05 | 55 | Clear- Demod Lock | 25/07/26 02:49:06
+2026-07-25 15:34:05 | 56 | Fault- Demod Lock | 25/07/26 02:49:07
+2026-07-25 15:34:05 | 57 | Clear- Demod Lock | 25/07/26 02:49:07
+2026-07-25 15:34:05 | 58 | Fault- Demod Lock | 25/07/26 02:49:08
+2026-07-25 15:34:05 | 59 | Clear- Demod Lock | 25/07/26 02:49:08
+2026-07-25 15:34:05 | 60 | Fault- Demod Lock | 25/07/26 02:49:09
+2026-07-25 15:34:05 | 61 | Clear- Demod Lock | 25/07/26 02:49:09
+2026-07-25 15:34:05 | 64 | Fault- Demod Lock | 25/07/26 02:49:11
+2026-07-25 15:34:05 | 65 | Clear- Demod Lock | 25/07/26 02:49:11
+2026-07-25 15:34:05 | 66 | Fault- Demod Lock | 25/07/26 02:49:39
+2026-07-25 15:34:05 | 67 | Clear- Demod Lock | 25/07/26 02:49:39
+2026-07-25 15:34:05 | 68 | Fault- Demod Lock | 25/07/26 02:49:41
+2026-07-25 15:34:05 | 69 | Clear- Demod Lock | 25/07/26 02:49:41
+2026-07-25 15:34:05 | 70 | Fault- Demod Lock | 25/07/26 02:49:44
+2026-07-25 15:34:05 | 71 | Clear- Demod Lock | 25/07/26 02:49:44
+2026-07-25 15:34:05 | 72 | Fault- Demod Lock | 25/07/26 02:50:21
+2026-07-25 15:34:05 | 73 | Clear- Demod Lock | 25/07/26 02:50:21
+2026-07-25 15:34:05 | 74 | Fault- Demod Lock | 25/07/26 02:52:33
+2026-07-25 15:34:05 | 75 | Clear- Demod Lock | 25/07/26 02:52:33
+2026-07-25 15:34:05 | 76 | Fault- Demod Lock | 25/07/26 02:53:04
+2026-07-25 15:34:05 | 77 | Clear- Demod Lock | 25/07/26 02:53:04
+2026-07-25 15:34:05 | 78 | Fault- Demod Lock | 25/07/26 03:00:25
+2026-07-25 15:34:05 | 79 | Clear- Demod Lock | 25/07/26 03:00:25
+2026-07-25 15:34:05 | 80 | Fault- Demod Lock | 25/07/26 03:01:51
+2026-07-25 15:34:05 | 81 | Clear- Demod Lock | 25/07/26 03:01:51
+2026-07-25 15:34:05 | 82 | Fault- Demod Lock | 03:02:49
+2026-07-25 15:34:05 | 83 | Clear- Demod Lock | 03:02:49
+2026-07-25 15:34:05 | 84 | Fault- Demod Lock | 03:02:51
+2026-07-25 15:34:05 | 85 | Clear- Demod Lock | 03:02:51
+2026-07-25 15:34:05 | 88 | Fault- Demod Lock | 
+2026-07-25 15:34:05 | 89 | Clear- Demod Lock | 
+2026-07-25 18:14:55 | 1 | Info - Log Erased | 25/07/26 05:01:40
+2026-07-25 18:29:37 | 2 | Fault- No Clock | 25/07/26 05:56:30
+2026-07-25 18:29:52 | 3 | Clear- No Clock | 25/07/26 05:56:52
+2026-07-25 21:09:29 | 4 | Fault- Demod Lock | 08:36:31
+2026-07-25 21:09:29 | 5 | Clear- Demod Lock | 08:36:31
+2026-07-25 21:09:47 | 4 | Fault- Demod Lock | 25/07/26 08:36:31
+2026-07-25 21:09:47 | 5 | Clear- Demod Lock | 25/07/26 08:36:31
+2026-07-25 21:09:47 | 6 | Fault- Demod Lock | 25/07/26 08:36:41
+2026-07-25 21:09:47 | 7 | Clear- Demod Lock | 25/07/26 08:36:41
+2026-07-25 21:09:47 | 10 | Fault- Demod Lock | 25/07/26 08:36:42
+2026-07-25 21:09:47 | 11 | Clear- Demod Lock | 25/07/26 08:36:42
+2026-07-25 21:09:47 | 12 | Fault- Demod Lock | 25/07/26 08:36:44
+2026-07-25 21:09:47 | 13 | Clear- Demod Lock | 25/07/26 08:36:45
+2026-07-25 21:09:47 | 14 | Fault- Demod Lock | 25/07/26 08:36:46
+2026-07-25 21:09:47 | 15 | Clear- Demod Lock | 25/07/26 08:36:46
+2026-07-25 21:09:47 | 16 | Fault- Demod Lock | 25/07/26 08:36:47
+2026-07-25 21:09:47 | 17 | Clear- Demod Lock | 25/07/26 08:36:47
+2026-07-25 21:19:43 | 18 | Fault- Demod Lock | 25/07/26 08:46:22
+2026-07-25 21:19:43 | 19 | Clear- Demod Lock | 25/07/26 08:46:22
+2026-07-25 21:19:43 | 22 | Fault- Demod Lock | 25/07/26 08:46:23
+2026-07-25 21:19:43 | 23 | Clear- Demod Lock | 25/07/26 08:46:23
+
+==================================================
+
+Table 3 (6 rows x 4 cols):
+System Time | Index | Event Description | Modem Time
+2026-07-25 14:33:38 | 1 | Info - Log Erased | 24/07/26 21:30:29
+2026-07-25 18:14:55 | 1 | Info - Log Erased | 25/07/26 05:41:27
+2026-07-25 18:23:04 | 2 | Fault- No Clock | 25/07/26 06:00:24
+2026-07-25 18:27:08 | 3 | Clear- No Clock | 25/07/26 06:04:26
+2026-07-25 18:28:40 | 1 | Info - Log Erased | 25/07/26 06:06:01
+
+==================================================
+
+Table 4 (2 rows x 5 cols):
+MVSAT C/N (dB) | BLR Reference Antenna C/N (dB) | Δ C/N (dB) | Reference Antenna G/T (dB / K) | MVSAT G/T  (dB / K)
+31.69 | 42.62 | 10.93 | 27 | 16.07
+
+==================================================
+
+Table 5 (7 rows x 2 cols):
+Test Unit & Serial Number | ALBEDO Ether.Genius — Gigabit Ethernet Tester (SN: MEG0781P, SW v2.22.2)
+Test Start Time & Elapsed Time | 2026-07-25 17:56:47 | Elapsed: 00:36:26 (36 mins 26 secs)
+Configured Traffic Rate | 4.900000 Mbit/s (Continuous Mode, Frame Size: 1518 Bytes, MTU: 1518)
+Transmitted Frames (TX) | 881,629 Frames | 1,338,312,822 Bytes (1.338 GB)
+Received Frames (RX) | 880,950 Frames | 1,337,257,382 Bytes (1.337 GB)
+Bandwidth Utilization (Port A) | Peak: 4,930,976 b/s (407 fr/s) | Utilization: 4.9960% of 100M link
+Error Statistics | FCS Errors: 0 | Undersized: 0 | Oversized: 0 | Jabbers: 0 | Protocol Errors: 0
+
+==================================================
+

@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modem Stored Events - BLR MVSAT (IS39, 5 Mbps)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background:#f4f5f7; margin:0; padding:0; color:#1c1c1e; }
+  .header { background:#fff; padding:20px 32px; border-bottom:1px solid #e5e5e7; position:sticky; top:0; z-index:20; box-shadow:0 1px 4px rgba(0,0,0,0.03); }
+  .header h1.title { margin:0 0 4px 0; font-size:20px; font-weight:700; }
+  .header p { margin:0 0 14px 0; color:#6b6b70; font-size:13px; }
+  .toc-link { display:inline-flex; align-items:center; gap:6px; margin-right:10px; padding:8px 18px; color:#fff; border-radius:8px; text-decoration:none; font-size:13.5px; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,0.1); }
+  .toc-count { opacity:0.85; font-weight:400; }
+  .content { max-width:1180px; margin:0 auto; padding:28px 32px 70px 32px; }
+  .link-section { margin-bottom:50px; }
+  .link-section h1 { font-size:22px; border-bottom:3px solid; padding-bottom:10px; margin:6px 0 18px 0; }
+  .link-section h1 .meta { font-size:12.5px; color:#8a8a8e; font-weight:400; }
+
+  .stats-row { display:flex; gap:10px; margin:14px 0; flex-wrap:wrap; }
+  .stat-box { background:#fff; border:1px solid #e5e5e7; border-radius:10px; padding:12px 16px; min-width:100px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.03); }
+  .stat-num { font-size:20px; font-weight:700; color:#333; }
+  .stat-label { font-size:10.5px; color:#8a8a8e; text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+  .stat-box.fault .stat-num { color:#C0392B; }
+  .stat-box.clear .stat-num { color:#1E8449; }
+  .stat-box.info .stat-num { color:#2E86AB; }
+  .stat-box.dur .stat-num { color:#8E44AD; }
+
+  .badge-row { margin-bottom:16px; }
+  .badge { display:inline-block; font-size:11.5px; padding:4px 11px; border-radius:12px; margin:2px 5px 2px 0; font-weight:600; }
+  .badge-fault { background:#FDECEA; color:#C0392B; }
+
+  .table-controls { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:12px; flex-wrap:wrap; }
+  .search-box { flex:1; min-width:220px; padding:9px 14px; border:1px solid #d8d8db; border-radius:8px; font-size:13.5px; outline:none; }
+  .search-box:focus { border-color:#2E86AB; }
+  .filter-chips { display:flex; gap:6px; }
+  .chip { border:1px solid #d8d8db; background:#fff; color:#555; padding:7px 14px; border-radius:20px; font-size:12.5px; font-weight:600; cursor:pointer; }
+  .chip.active.chip-all { background:#333; color:#fff; border-color:#333; }
+  .chip.active.chip-fault { background:#C0392B; color:#fff; border-color:#C0392B; }
+  .chip.active.chip-clear { background:#1E8449; color:#fff; border-color:#1E8449; }
+  .chip.active.chip-info { background:#2E86AB; color:#fff; border-color:#2E86AB; }
+  .chip.active.chip-blank { background:#8a8a8e; color:#fff; border-color:#8a8a8e; }
+
+  table.event-table { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05); font-size:13px; }
+  table.event-table thead th { background:#25252b; color:#fff; text-align:left; padding:10px 14px; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; cursor:pointer; user-select:none; white-space:nowrap; }
+  table.event-table thead th:hover { background:#34343c; }
+  table.event-table td { padding:8px 14px; border-bottom:1px solid #eee; }
+  table.event-table tbody tr:hover { background:#f7f9fb; }
+  table.event-table tbody tr:nth-child(even) { background:#fbfbfc; }
+  table.event-table tbody tr:nth-child(even):hover { background:#f7f9fb; }
+
+  .tag { padding:2px 9px; border-radius:10px; font-size:12px; font-weight:600; }
+  .tag-fault { background:#FDECEA; color:#C0392B; }
+  .tag-clear { background:#EAFAF1; color:#1E8449; }
+  .tag-info { background:#EAF3FA; color:#2E86AB; }
+  .tag-blank { background:#F0F0F1; color:#8a8a8e; font-style:italic; font-weight:500; }
+  .stat-box.blank .stat-num { color:#8a8a8e; }
+  tr.row-blank { background:#fafafa; }
+  tr.row-blank:nth-child(even) { background:#f6f6f7; }
+
+  .dur-long { color:#C0392B; font-weight:700; }
+  .row-count { font-size:12px; color:#8a8a8e; margin-top:8px; text-align:right; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1 class="title">Modem Stored Events - BLR &harr; MVSAT (IS39-SAT, 5 Mbps)</h1>
+  <p>Comtech modem stored-event logs, both link directions. Click column headers to sort, use search/filter chips to narrow results. Fault durations computed from matched Fault&rarr;Clear pairs (modem-clock timestamps).</p>
+  <a href="#blr" class="toc-link" style="background:#2E86AB;">BLR &rarr; MVSAT <span class="toc-count">(150)</span></a><a href="#mvsat" class="toc-link" style="background:#E85D75;">MVSAT &rarr; BLR <span class="toc-count">(5)</span></a>
+</div>
+<div class="content">
+
+    <div class="link-section" id="blr">
+      <h1 style="border-color:#2E86AB;">BLR &rarr; MVSAT <span class="meta">(BLR_MVSAT_5Mbps_IS39_SAT_stored_events.csv)</span></h1>
+      
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num">150</div><div class="stat-label">Total Rows</div></div>
+        <div class="stat-box fault"><div class="stat-num">52</div><div class="stat-label">Faults</div></div>
+        <div class="stat-box clear"><div class="stat-num">51</div><div class="stat-label">Clears</div></div>
+        <div class="stat-box info"><div class="stat-num">2</div><div class="stat-label">Info</div></div>
+        <div class="stat-box blank"><div class="stat-num">45</div><div class="stat-label">Blank Description</div></div>
+        <div class="stat-box dur"><div class="stat-num">1001.0s</div><div class="stat-label">Longest Fault</div></div>
+        <div class="stat-box dur"><div class="stat-num">22.2s</div><div class="stat-label">Avg Fault Duration</div></div>
+      </div>
+      <div class="badge-row"><span class="badge badge-fault">Demod Lock: 40</span><span class="badge badge-fault">No Clock: 12</span></div>
+    
+      <div class="table-controls">
+        <input type="text" class="search-box" id="search-blr" placeholder="Search events, index, timestamp..." onkeyup="applyFilters('blr')">
+        <div class="filter-chips">
+          <button class="chip chip-all active" onclick="setFilter('blr','all',this)">All</button>
+          <button class="chip chip-fault" onclick="setFilter('blr','fault',this)">Fault</button>
+          <button class="chip chip-clear" onclick="setFilter('blr','clear',this)">Clear</button>
+          <button class="chip chip-info" onclick="setFilter('blr','info',this)">Info</button>
+          <button class="chip chip-blank" onclick="setFilter('blr','blank',this)">Blank</button>
+        </div>
+      </div>
+      <table class="event-table" id="table-blr">
+        <thead>
+          <tr>
+            <th onclick="sortTable('blr',0)">System Time <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('blr',1)">Index <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('blr',2)">Event Description <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('blr',3)">Modem Time <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('blr',4)">Fault Duration <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-blank" data-type="blank">
+          <td>2026-07-25 14:33:38</td>
+          <td>1</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="">24/07/26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 14:33:38</td>
+          <td>19</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="">25/07/26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 14:33:38</td>
+          <td>24</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="">&mdash;</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-info" data-type="info">
+          <td>2026-07-25 15:34:05</td>
+          <td>1</td>
+          <td><span class="tag tag-info">Info - Log Erased</span></td>
+          <td data-sort="2026-07-24T21:29:25">24-Jul-2026 21:29:25</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>2</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T22:13:38">24-Jul-2026 22:13:38</td>
+          <td><span class="dur-long">37.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>3</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T22:14:15">24-Jul-2026 22:14:15</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>4</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T22:14:37">24-Jul-2026 22:14:37</td>
+          <td><span>1.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>5</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T22:14:38">24-Jul-2026 22:14:38</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>6</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-24T22:39:51">24-Jul-2026 22:39:51</td>
+          <td><span>1.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>7</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-24T22:39:52">24-Jul-2026 22:39:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>8</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-24T22:39:52">24-Jul-2026 22:39:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>10</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T22:57:38">24-Jul-2026 22:57:38</td>
+          <td><span>2.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>11</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T22:57:40">24-Jul-2026 22:57:40</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>12</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T22:57:58">24-Jul-2026 22:57:58</td>
+          <td><span>5.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>13</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T22:58:03">24-Jul-2026 22:58:03</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>14</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T23:41:46">24-Jul-2026 23:41:46</td>
+          <td><span>2.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>15</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T23:41:48">24-Jul-2026 23:41:48</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>16</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-24T23:42:13">24-Jul-2026 23:42:13</td>
+          <td><span>2.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>17</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-24T23:42:15">24-Jul-2026 23:42:15</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>18</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-24T23:55:03">24-Jul-2026 23:55:03</td>
+          <td><span class="dur-long">1001.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>19</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T00:11:44">25-Jul-2026 00:11:44</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>20</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:06">25-Jul-2026 00:50:06</td>
+          <td><span>20.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>21</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:26">25-Jul-2026 00:50:26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>22</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:27">25-Jul-2026 00:50:27</td>
+          <td><span>2.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>23</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:29">25-Jul-2026 00:50:29</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>24</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:43">25-Jul-2026 00:50:43</td>
+          <td><span>5.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>25</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:48">25-Jul-2026 00:50:48</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>26</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:50">25-Jul-2026 00:50:50</td>
+          <td><span>4.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>27</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T00:50:54">25-Jul-2026 00:50:54</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>28</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T00:52:26">25-Jul-2026 00:52:26</td>
+          <td><span>4.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>29</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T00:52:30">25-Jul-2026 00:52:30</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>30</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:32:51">25-Jul-2026 02:32:51</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>31</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:32:51">25-Jul-2026 02:32:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>32</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:32:52">25-Jul-2026 02:32:52</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>33</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:32:52">25-Jul-2026 02:32:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>34</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:33:34">25-Jul-2026 02:33:34</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>35</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:33:34">25-Jul-2026 02:33:34</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>36</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:33:58">25-Jul-2026 02:33:58</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>37</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:33:58">25-Jul-2026 02:33:58</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>38</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:34:00">25-Jul-2026 02:34:00</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>39</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:34:00">25-Jul-2026 02:34:00</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>40</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:34:01">25-Jul-2026 02:34:01</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>41</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:34:01">25-Jul-2026 02:34:01</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>42</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:47:51">25-Jul-2026 02:47:51</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>43</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:47:51">25-Jul-2026 02:47:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>44</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:48:20">25-Jul-2026 02:48:20</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>45</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:48:20">25-Jul-2026 02:48:20</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>46</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:48:57">25-Jul-2026 02:48:57</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>47</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:48:57">25-Jul-2026 02:48:57</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>48</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:00">25-Jul-2026 02:49:00</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>49</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:00">25-Jul-2026 02:49:00</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>50</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:03">25-Jul-2026 02:49:03</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>51</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:03">25-Jul-2026 02:49:03</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>52</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:05">25-Jul-2026 02:49:05</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>53</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:05">25-Jul-2026 02:49:05</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>54</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:06">25-Jul-2026 02:49:06</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>55</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:06">25-Jul-2026 02:49:06</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>56</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:07">25-Jul-2026 02:49:07</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>57</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:07">25-Jul-2026 02:49:07</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>58</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:08">25-Jul-2026 02:49:08</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>59</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:08">25-Jul-2026 02:49:08</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>60</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:09">25-Jul-2026 02:49:09</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>61</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:09">25-Jul-2026 02:49:09</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>64</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:11">25-Jul-2026 02:49:11</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>65</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:11">25-Jul-2026 02:49:11</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>66</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:39">25-Jul-2026 02:49:39</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>67</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:39">25-Jul-2026 02:49:39</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>68</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:41">25-Jul-2026 02:49:41</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>69</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:41">25-Jul-2026 02:49:41</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>70</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:44">25-Jul-2026 02:49:44</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>71</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:49:44">25-Jul-2026 02:49:44</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>72</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:50:21">25-Jul-2026 02:50:21</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>73</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:50:21">25-Jul-2026 02:50:21</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>74</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:52:33">25-Jul-2026 02:52:33</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>75</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:52:33">25-Jul-2026 02:52:33</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>76</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:53:04">25-Jul-2026 02:53:04</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>77</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T02:53:04">25-Jul-2026 02:53:04</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>78</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:00:25">25-Jul-2026 03:00:25</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>79</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:00:25">25-Jul-2026 03:00:25</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>80</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:01:51">25-Jul-2026 03:01:51</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>81</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:01:51">25-Jul-2026 03:01:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>82</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:02:49">25-Jul-2026 03:02:49</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>83</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:02:49">25-Jul-2026 03:02:49</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>84</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:02:51">25-Jul-2026 03:02:51</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>85</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T03:02:51">25-Jul-2026 03:02:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 15:34:05</td>
+          <td>88</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="">&mdash;</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 15:34:05</td>
+          <td>89</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="">&mdash;</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>1</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T21:29:25">24-Jul-2026 21:29:25</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>2</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:13:38">24-Jul-2026 22:13:38</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>3</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:14:15">24-Jul-2026 22:14:15</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>4</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:14:37">24-Jul-2026 22:14:37</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>5</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:14:38">24-Jul-2026 22:14:38</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>6</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:39:51">24-Jul-2026 22:39:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>7</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:39:52">24-Jul-2026 22:39:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>10</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:57:38">24-Jul-2026 22:57:38</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>11</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:57:40">24-Jul-2026 22:57:40</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>12</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:57:58">24-Jul-2026 22:57:58</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>13</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T22:58:03">24-Jul-2026 22:58:03</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>14</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T23:41:46">24-Jul-2026 23:41:46</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>15</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T23:41:48">24-Jul-2026 23:41:48</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>16</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T23:42:13">24-Jul-2026 23:42:13</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>17</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T23:42:15">24-Jul-2026 23:42:15</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>18</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-24T23:55:03">24-Jul-2026 23:55:03</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>19</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:11:44">25-Jul-2026 00:11:44</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>20</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:06">25-Jul-2026 00:50:06</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>21</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:26">25-Jul-2026 00:50:26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>22</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:27">25-Jul-2026 00:50:27</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>23</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:29">25-Jul-2026 00:50:29</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>24</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:43">25-Jul-2026 00:50:43</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>25</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:48">25-Jul-2026 00:50:48</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>26</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:50">25-Jul-2026 00:50:50</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>27</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:50:54">25-Jul-2026 00:50:54</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>28</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:52:26">25-Jul-2026 00:52:26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>29</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T00:52:30">25-Jul-2026 00:52:30</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>30</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:32:51">25-Jul-2026 02:32:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>32</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:32:52">25-Jul-2026 02:32:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>34</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:33:34">25-Jul-2026 02:33:34</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>36</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:33:58">25-Jul-2026 02:33:58</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>38</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:34:00">25-Jul-2026 02:34:00</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>40</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:34:01">25-Jul-2026 02:34:01</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>42</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:47:51">25-Jul-2026 02:47:51</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>44</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:48:20">25-Jul-2026 02:48:20</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>46</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:48:57">25-Jul-2026 02:48:57</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>48</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:00">25-Jul-2026 02:49:00</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>50</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:03">25-Jul-2026 02:49:03</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>52</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:05">25-Jul-2026 02:49:05</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>54</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:06">25-Jul-2026 02:49:06</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>56</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:07">25-Jul-2026 02:49:07</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-blank" data-type="blank">
+          <td>2026-07-25 15:37:10</td>
+          <td>58</td>
+          <td><span class="tag tag-blank">(blank)</span></td>
+          <td data-sort="2026-07-25T02:49:08">25-Jul-2026 02:49:08</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-info" data-type="info">
+          <td>2026-07-25 18:14:55</td>
+          <td>1</td>
+          <td><span class="tag tag-info">Info - Log Erased</span></td>
+          <td data-sort="2026-07-25T05:01:40">25-Jul-2026 05:01:40</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 18:29:37</td>
+          <td>2</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T05:56:30">25-Jul-2026 05:56:30</td>
+          <td><span>22.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 18:29:52</td>
+          <td>3</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T05:56:52">25-Jul-2026 05:56:52</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:29</td>
+          <td>4</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:31">25-Jul-2026 08:36:31</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:29</td>
+          <td>5</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:31">25-Jul-2026 08:36:31</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>4</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:31">25-Jul-2026 08:36:31</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>5</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:31">25-Jul-2026 08:36:31</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>6</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:41">25-Jul-2026 08:36:41</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>7</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:41">25-Jul-2026 08:36:41</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>10</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:42">25-Jul-2026 08:36:42</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>11</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:42">25-Jul-2026 08:36:42</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>12</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:44">25-Jul-2026 08:36:44</td>
+          <td><span>1.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>13</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:45">25-Jul-2026 08:36:45</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>14</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:46">25-Jul-2026 08:36:46</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>15</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:46">25-Jul-2026 08:36:46</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:09:47</td>
+          <td>16</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:47">25-Jul-2026 08:36:47</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:09:47</td>
+          <td>17</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:36:47">25-Jul-2026 08:36:47</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:19:43</td>
+          <td>18</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:46:22">25-Jul-2026 08:46:22</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:19:43</td>
+          <td>19</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:46:22">25-Jul-2026 08:46:22</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 21:19:43</td>
+          <td>22</td>
+          <td><span class="tag tag-fault">Fault- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:46:23">25-Jul-2026 08:46:23</td>
+          <td><span>0.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 21:19:43</td>
+          <td>23</td>
+          <td><span class="tag tag-clear">Clear- Demod Lock</span></td>
+          <td data-sort="2026-07-25T08:46:23">25-Jul-2026 08:46:23</td>
+          <td>&mdash;</td>
+        </tr>
+        </tbody>
+      </table>
+      <div class="row-count" id="count-blr"></div>
+    </div>
+    
+    <div class="link-section" id="mvsat">
+      <h1 style="border-color:#E85D75;">MVSAT &rarr; BLR <span class="meta">(MVSAT_BLR_5Mbps_IS39_SAT_stored_events.csv)</span></h1>
+      
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num">5</div><div class="stat-label">Total Rows</div></div>
+        <div class="stat-box fault"><div class="stat-num">1</div><div class="stat-label">Faults</div></div>
+        <div class="stat-box clear"><div class="stat-num">1</div><div class="stat-label">Clears</div></div>
+        <div class="stat-box info"><div class="stat-num">3</div><div class="stat-label">Info</div></div>
+        <div class="stat-box blank"><div class="stat-num">0</div><div class="stat-label">Blank Description</div></div>
+        <div class="stat-box dur"><div class="stat-num">242.0s</div><div class="stat-label">Longest Fault</div></div>
+        <div class="stat-box dur"><div class="stat-num">242.0s</div><div class="stat-label">Avg Fault Duration</div></div>
+      </div>
+      <div class="badge-row"><span class="badge badge-fault">No Clock: 1</span></div>
+    
+      <div class="table-controls">
+        <input type="text" class="search-box" id="search-mvsat" placeholder="Search events, index, timestamp..." onkeyup="applyFilters('mvsat')">
+        <div class="filter-chips">
+          <button class="chip chip-all active" onclick="setFilter('mvsat','all',this)">All</button>
+          <button class="chip chip-fault" onclick="setFilter('mvsat','fault',this)">Fault</button>
+          <button class="chip chip-clear" onclick="setFilter('mvsat','clear',this)">Clear</button>
+          <button class="chip chip-info" onclick="setFilter('mvsat','info',this)">Info</button>
+          <button class="chip chip-blank" onclick="setFilter('mvsat','blank',this)">Blank</button>
+        </div>
+      </div>
+      <table class="event-table" id="table-mvsat">
+        <thead>
+          <tr>
+            <th onclick="sortTable('mvsat',0)">System Time <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('mvsat',1)">Index <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('mvsat',2)">Event Description <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('mvsat',3)">Modem Time <span class="sort-arrow"></span></th>
+            <th onclick="sortTable('mvsat',4)">Fault Duration <span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-info" data-type="info">
+          <td>2026-07-25 14:33:38</td>
+          <td>1</td>
+          <td><span class="tag tag-info">Info - Log Erased</span></td>
+          <td data-sort="2026-07-24T21:30:29">24-Jul-2026 21:30:29</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-info" data-type="info">
+          <td>2026-07-25 18:14:55</td>
+          <td>1</td>
+          <td><span class="tag tag-info">Info - Log Erased</span></td>
+          <td data-sort="2026-07-25T05:41:27">25-Jul-2026 05:41:27</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-fault" data-type="fault">
+          <td>2026-07-25 18:23:04</td>
+          <td>2</td>
+          <td><span class="tag tag-fault">Fault- No Clock</span></td>
+          <td data-sort="2026-07-25T06:00:24">25-Jul-2026 06:00:24</td>
+          <td><span class="dur-long">242.00 s</span></td>
+        </tr><tr class="row-clear" data-type="clear">
+          <td>2026-07-25 18:27:08</td>
+          <td>3</td>
+          <td><span class="tag tag-clear">Clear- No Clock</span></td>
+          <td data-sort="2026-07-25T06:04:26">25-Jul-2026 06:04:26</td>
+          <td>&mdash;</td>
+        </tr><tr class="row-info" data-type="info">
+          <td>2026-07-25 18:28:40</td>
+          <td>1</td>
+          <td><span class="tag tag-info">Info - Log Erased</span></td>
+          <td data-sort="2026-07-25T06:06:01">25-Jul-2026 06:06:01</td>
+          <td>&mdash;</td>
+        </tr>
+        </tbody>
+      </table>
+      <div class="row-count" id="count-mvsat"></div>
+    </div>
+    
+</div>
+<script>
+const activeTypeFilter = {};
+
+function setFilter(anchor, type, btn) {
+  activeTypeFilter[anchor] = type;
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters(anchor);
+}
+
+function applyFilters(anchor) {
+  const input = document.getElementById('search-' + anchor);
+  const searchVal = input.value.toLowerCase();
+  const type = activeTypeFilter[anchor] || 'all';
+  const table = document.getElementById('table-' + anchor);
+  const rows = table.tBodies[0].rows;
+  let visible = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const text = row.textContent.toLowerCase();
+    const matchesSearch = text.includes(searchVal);
+    const matchesType = (type === 'all') || (row.getAttribute('data-type') === type);
+    if (matchesSearch && matchesType) {
+      row.style.display = '';
+      visible++;
+    } else {
+      row.style.display = 'none';
+    }
+  }
+  document.getElementById('count-' + anchor).textContent = visible + ' of ' + rows.length + ' events shown';
+}
+
+const sortState = {};
+
+function sortTable(anchor, colIdx) {
+  const table = document.getElementById('table-' + anchor);
+  const tbody = table.tBodies[0];
+  const rowsArr = Array.from(tbody.rows);
+  const key = anchor + '-' + colIdx;
+  sortState[key] = !sortState[key];
+  const asc = sortState[key];
+
+  rowsArr.sort((a, b) => {
+    let aCell = a.cells[colIdx];
+    let bCell = b.cells[colIdx];
+    let aVal = aCell.getAttribute('data-sort') || aCell.textContent.trim();
+    let bVal = bCell.getAttribute('data-sort') || bCell.textContent.trim();
+    const aNum = parseFloat(aVal);
+    const bNum = parseFloat(bVal);
+    if (!isNaN(aNum) && !isNaN(bNum) && aCell.getAttribute('data-sort') === null) {
+      return asc ? aNum - bNum : bNum - aNum;
+    }
+    if (aVal < bVal) return asc ? -1 : 1;
+    if (aVal > bVal) return asc ? 1 : -1;
+    return 0;
+  });
+  rowsArr.forEach(r => tbody.appendChild(r));
+}
+
+document.querySelectorAll('table.event-table').forEach(t => {
+  const anchor = t.id.replace('table-', '');
+  document.getElementById('count-' + anchor).textContent = t.tBodies[0].rows.length + ' of ' + t.tBodies[0].rows.length + ' events shown';
+});
+</script>
+</body>
+</html>
